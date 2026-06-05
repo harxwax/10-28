@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Линейная алгебра — вопросы 10–28</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f7f5;
+    --bg3: #f0ede8;
+    --text: #1a1a1a;
+    --text2: #555;
+    --text3: #888;
+    --blue: #1a6fc4;
+    --blue-bg: #e8f0fb;
+    --green: #2a7a3b;
+    --green-bg: #e8f5ec;
+    --amber: #8a5c00;
+    --amber-bg: #fdf3dc;
+    --purple: #5c3db0;
+    --purple-bg: #f0ecfd;
+    --red: #b03030;
+    --red-bg: #fdeaea;
+    --border: #e0ddd8;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg2);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 { font-size: 17px; font-weight: 600; }
+  header span { font-size: 13px; color: var(--text3); }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 16px 24px 0;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 7px 16px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text2);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all .15s;
+  }
+  .tab-btn:hover { background: var(--bg3); }
+  .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .container { max-width: 820px; margin: 0 auto; padding: 20px 24px 60px; }
+  .block-hero {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .block-icon { font-size: 32px; }
+  .block-hero h2 { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+  .block-hero p { font-size: 13px; color: var(--text2); }
+  .q-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .q-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s;
+  }
+  .q-head:hover { background: var(--bg2); }
+  .q-num {
+    min-width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--blue-bg);
+    color: var(--blue);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+  }
+  .q-title-text { font-size: 15px; font-weight: 500; flex: 1; }
+  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 500;
+    padding: 2px 8px; border-radius: 10px;
+  }
+  .tag-def { background: var(--blue-bg); color: var(--blue); }
+  .tag-thm { background: var(--green-bg); color: var(--green); }
+  .tag-ex  { background: var(--amber-bg); color: var(--amber); }
+  .tag-proof { background: var(--bg3); color: var(--text2); }
+  .tag-formula { background: var(--purple-bg); color: var(--purple); }
+  .chevron { font-size: 18px; color: var(--text3); transition: transform .2s; }
+  .chevron.open { transform: rotate(90deg); }
+  .q-body {
+    display: none;
+    padding: 20px 22px;
+    border-top: 1px solid var(--border);
+    font-size: 14.5px;
+    line-height: 1.8;
+  }
+  .q-body.open { display: block; }
+  /* content blocks */
+  .def, .thm, .ex, .proof, .formula, .warn {
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 16px;
+    margin: 12px 0;
+    font-size: 14px;
+  }
+  .def   { background: var(--blue-bg);   border-left: 3px solid var(--blue);   }
+  .thm   { background: var(--green-bg);  border-left: 3px solid var(--green);  }
+  .ex    { background: var(--amber-bg);  border-left: 3px solid #d4a017;       }
+  .proof { background: var(--bg3);       border-left: 3px solid #aaa;          }
+  .formula { background: var(--purple-bg); border-left: 3px solid var(--purple); font-family: 'Georgia', serif; }
+  .warn  { background: var(--red-bg);    border-left: 3px solid var(--red);    }
+  .block-label {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .05em; margin-bottom: 4px;
+  }
+  .def .block-label   { color: var(--blue); }
+  .thm .block-label   { color: var(--green); }
+  .ex  .block-label   { color: var(--amber); }
+  .proof .block-label { color: var(--text2); }
+  .formula .block-label { color: var(--purple); }
+  .warn .block-label  { color: var(--red); }
+  h4 { font-size: 14px; font-weight: 600; margin: 16px 0 6px; color: var(--text); }
+  p { margin-bottom: 8px; }
+  ul, ol { padding-left: 20px; margin-bottom: 8px; }
+  li { margin-bottom: 4px; }
+  code {
+    font-family: 'Menlo', 'Courier New', monospace;
+    font-size: 13px;
+    background: var(--bg3);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .math {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 15px;
+  }
+  .big-formula {
+    text-align: center;
+    font-family: 'Georgia', serif;
+    font-size: 17px;
+    padding: 12px;
+    background: var(--purple-bg);
+    border-radius: var(--radius-sm);
+    margin: 10px 0;
+  }
+  /* complex plane SVG container */
+  .svg-wrap { text-align: center; margin: 14px 0; }
+  svg { max-width: 100%; }
+  table.mat {
+    border-collapse: collapse;
+    margin: 8px auto;
+    font-family: 'Menlo', monospace;
+    font-size: 13px;
+  }
+  table.mat td {
+    padding: 3px 10px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  table.mat td.d { color: var(--blue); font-weight: 600; }
+  table.mat td.o { color: var(--green); }
+  table.mat td.z { color: var(--text3); }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0; }
+  @media (max-width: 500px) { .two-col { grid-template-columns: 1fr; } }
+  .step-list { list-style: none; padding: 0; counter-reset: step; }
+  .step-list li {
+    counter-increment: step;
+    padding: 6px 6px 6px 38px;
+    position: relative;
+    margin-bottom: 6px;
+    background: var(--bg2);
+    border-radius: var(--radius-sm);
+  }
+  .step-list li::before {
+    content: counter(step);
+    position: absolute; left: 8px; top: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--blue-bg); color: var(--blue);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .progress-bar {
+    height: 3px; background: var(--border); border-radius: 2px;
+    margin: 6px 0 14px;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 2px;
+    background: var(--blue);
+    transition: width .3s;
+  }
+  .progress-label { font-size: 12px; color: var(--text3); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>📐 Линейная алгебра — вопросы 10–28</h1>
+    <span>Экономический факультет · 2-й семестр · 2025/26</span>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="showBlock('b10')">10–14: Комплексные числа</button>
+  <button class="tab-btn" onclick="showBlock('b15')">15–28: Многочлены</button>
+</div>
+
+<div class="container">
+
+<!-- BLOCK 10-14 -->
+<div id="b10">
+<div class="block-hero">
+  <div class="block-icon">ℂ</div>
+  <div>
+    <h2>Блок 10–14: Комплексные числа</h2>
+    <p>Формы записи, арифметика, формула Муавра и формула Эйлера с полными выводами</p>
+  </div>
+</div>
+<div id="qs-b10"></div>
+</div>
+
+<!-- BLOCK 15-28 -->
+<div id="b15" style="display:none">
+<div class="block-hero">
+  <div class="block-icon">∑</div>
+  <div>
+    <h2>Блок 15–28: Многочлены</h2>
+    <p>Кольцо многочленов, деление, корни, НОД, основная теорема алгебры и всё остальное</p>
+  </div>
+</div>
+<div id="qs-b15"></div>
+</div>
+
+</div>
+
+<script>
+const blocks = {
+  b10: [
+    {
+      n: 10,
+      title: "Биекция между ℂ и матрицами 2×2 специального вида",
+      tags: ["def","thm","ex"],
+      body: `
+<p>Комплексные числа можно представить как матрицы 2×2 — и это не просто аналогия, а настоящая алгебраическая тождественность.</p>
+
+<div class="def">
+<div class="block-label">Определение</div>
+Каждому комплексному числу <span class="math">z = a + bi</span> сопоставляется матрица:<br><br>
+<span class="big-formula" style="font-size:15px">φ(a + bi) = <table class="mat" style="display:inline-table;margin:0 4px"><tr><td class="d">a</td><td>−b</td></tr><tr><td>b</td><td class="d">a</td></tr></table></span><br>
+Множество таких матриц: <code>M = { [[a,−b],[b,a]] : a,b ∈ ℝ }</code>
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема</div>
+Отображение φ: ℂ → M является <strong>биекцией</strong> (взаимно однозначным соответствием), причём оно сохраняет сложение и умножение — то есть является <em>изоморфизмом колец</em>.<br><br>
+φ(z₁ + z₂) = φ(z₁) + φ(z₂)<br>
+φ(z₁ · z₂) = φ(z₁) · φ(z₂)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — умножение комплексных чисел через матрицы</div>
+z₁ = 1+2i, z₂ = 3+4i. Произведение: z₁·z₂ = (1·3−2·4) + (1·4+2·3)i = −5+10i<br><br>
+Через матрицы:<br>
+<span class="math">[[1,−2],[2,1]] · [[3,−4],[4,3]] = [[1·3−2·4, 1·(−4)+(−2)·3],[2·3+1·4, 2·(−4)+1·3]] = [[−5,−10],[10,−5]]</span><br><br>
+φ(−5+10i) = [[−5,−10],[10,−5]] ✓
+</div>
+
+<div class="ex">
+<div class="block-label">Особые матрицы</div>
+• Единица 1 → E = [[1,0],[0,1]]<br>
+• Ноль 0 → 0-матрица [[0,0],[0,0]]<br>
+• Мнимая единица i → [[0,−1],[1,0]]<br><br>
+Проверка: i² = −1. Матрица [[0,−1],[1,0]]² = [[−1,0],[0,−1]] = −E ✓
+</div>
+
+<div class="proof">
+<div class="block-label">Зачем это нужно?</div>
+Это показывает, что ℂ — не "выдуманная" структура, а буквально подкольцо матриц 2×2 над ℝ. Можно работать с комплексными числами, даже не упоминая "мнимую единицу" — просто матрицы.
+</div>
+`
+    },
+    {
+      n: 11,
+      title: "Формы записи комплексных чисел. Модуль. Аргумент. Сопряжение. Комплексная плоскость",
+      tags: ["def","ex","formula"],
+      body: `
+<p>Комплексное число можно записать тремя способами. Умение переходить между ними — ключевой навык.</p>
+
+<div class="svg-wrap">
+<svg width="340" height="260" viewBox="0 0 340 260">
+  <!-- axes -->
+  <line x1="20" y1="130" x2="320" y2="130" stroke="#bbb" stroke-width="1.5"/>
+  <line x1="170" y1="20" x2="170" y2="240" stroke="#bbb" stroke-width="1.5"/>
+  <!-- arrowheads -->
+  <polygon points="320,130 312,126 312,134" fill="#bbb"/>
+  <polygon points="170,20 166,28 174,28" fill="#bbb"/>
+  <!-- axis labels -->
+  <text x="326" y="134" font-size="13" fill="#888">Re</text>
+  <text x="176" y="18" font-size="13" fill="#888">Im</text>
+  <!-- ticks -->
+  <line x1="230" y1="127" x2="230" y2="133" stroke="#ccc" stroke-width="1"/>
+  <text x="226" y="147" font-size="11" fill="#aaa">a</text>
+  <line x1="167" y1="70" x2="173" y2="70" stroke="#ccc" stroke-width="1"/>
+  <text x="155" y="74" font-size="11" fill="#aaa">b</text>
+  <!-- r line -->
+  <line x1="170" y1="130" x2="230" y2="70" stroke="#1a6fc4" stroke-width="2" stroke-dasharray="5,3"/>
+  <!-- z point -->
+  <circle cx="230" cy="70" r="5" fill="#1a6fc4"/>
+  <text x="237" y="66" font-size="14" font-weight="600" fill="#1a6fc4">z = a+bi</text>
+  <!-- conjugate -->
+  <circle cx="230" cy="190" r="5" fill="#e07020" stroke="none"/>
+  <text x="237" y="195" font-size="13" fill="#e07020">z̄ = a−bi</text>
+  <line x1="230" y1="70" x2="230" y2="190" stroke="#e07020" stroke-width="1" stroke-dasharray="4,3"/>
+  <!-- angle arc -->
+  <path d="M 210 130 A 40 40 0 0 0 230 97" fill="none" stroke="#5c3db0" stroke-width="1.5"/>
+  <text x="200" y="115" font-size="12" fill="#5c3db0">φ</text>
+  <!-- r label -->
+  <text x="192" y="97" font-size="12" fill="#1a6fc4">r</text>
+  <!-- dotted helpers -->
+  <line x1="230" y1="70" x2="230" y2="130" stroke="#ccc" stroke-width="1" stroke-dasharray="3,3"/>
+  <line x1="170" y1="70" x2="230" y2="70" stroke="#ccc" stroke-width="1" stroke-dasharray="3,3"/>
+</svg>
+</div>
+
+<h4>1. Алгебраическая форма</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+<span class="math">z = a + bi</span>, где a, b ∈ ℝ, i² = −1<br>
+<strong>Re(z) = a</strong> — вещественная часть<br>
+<strong>Im(z) = b</strong> — мнимая часть
+</div>
+
+<h4>2. Тригонометрическая форма</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+<span class="math">z = r(cos φ + i sin φ)</span><br><br>
+<strong>Модуль:</strong> r = |z| = √(a² + b²) — расстояние от нуля до z на плоскости<br>
+<strong>Аргумент:</strong> φ = arg(z) — угол между вектором z и положительной вещественной осью<br><br>
+Перевод: <code>a = r·cos φ</code>, <code>b = r·sin φ</code><br>
+Обратный: <code>r = √(a²+b²)</code>, <code>tan φ = b/a</code> (следить за четвертью!)
+</div>
+
+<h4>3. Показательная форма</h4>
+<div class="def">
+<div class="block-label">Определение (через формулу Эйлера)</div>
+<span class="math">z = r · e<sup>iφ</sup></span><br><br>
+Это самая удобная форма для умножения и возведения в степень.
+</div>
+
+<h4>Сопряжённое число</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+<span class="math">z̄ = a − bi</span> — сопряжённое к z.<br><br>
+Геометрически: отражение z относительно вещественной оси (см. рисунок).<br><br>
+Свойства: z·z̄ = a²+b² = |z|², &nbsp; z+z̄ = 2a = 2Re(z)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — перевод из алгебраической в тригонометрическую</div>
+z = 1 + i√3<br>
+r = √(1² + (√3)²) = √(1+3) = 2<br>
+cos φ = a/r = 1/2, sin φ = b/r = √3/2 → φ = π/3 (60°)<br><br>
+Тригонометрическая: z = 2(cos(π/3) + i·sin(π/3))<br>
+Показательная: z = 2e^(iπ/3)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — перевод из тригонометрической в алгебраическую</div>
+z = 3(cos(π/2) + i·sin(π/2))<br>
+a = 3·cos(π/2) = 3·0 = 0<br>
+b = 3·sin(π/2) = 3·1 = 3<br>
+z = 0 + 3i = 3i
+</div>
+`
+    },
+    {
+      n: 12,
+      title: "Арифметические действия с комплексными числами",
+      tags: ["def","ex","formula"],
+      body: `
+<p>Все операции делаются через алгебраическую форму (кроме умножения/деления больших степеней — там удобнее показательная).</p>
+
+<h4>Сложение и вычитание</h4>
+<div class="formula">
+<div class="block-label">Формула</div>
+(a+bi) ± (c+di) = (a±c) + (b±d)i<br><br>
+Складываем/вычитаем вещественные и мнимые части отдельно.
+</div>
+<div class="ex">
+<div class="block-label">Пример</div>
+(3+2i) + (1−5i) = (3+1) + (2+(−5))i = 4 − 3i
+</div>
+
+<h4>Умножение</h4>
+<div class="formula">
+<div class="block-label">Формула</div>
+(a+bi)(c+di) = ac + adi + bci + bdi² = (ac−bd) + (ad+bc)i<br><br>
+Раскрываем скобки как обычно, помня что i² = −1.
+</div>
+<div class="ex">
+<div class="block-label">Пример</div>
+(2+3i)(1−4i) = 2·1 + 2·(−4i) + 3i·1 + 3i·(−4i)<br>
+= 2 − 8i + 3i − 12i² = 2 − 5i − 12·(−1) = 2+12 − 5i = <strong>14 − 5i</strong>
+</div>
+
+<h4>Деление — через сопряжённое</h4>
+<div class="formula">
+<div class="block-label">Формула — умножить числитель и знаменатель на сопряжённое знаменателя</div>
+(a+bi)/(c+di) = (a+bi)(c−di) / (c+di)(c−di) = (ac+bd)/(c²+d²) + (bc−ad)/(c²+d²) · i
+</div>
+<div class="ex">
+<div class="block-label">Пример</div>
+(1+2i)/(3+4i) = (1+2i)(3−4i) / ((3+4i)(3−4i))<br>
+Знаменатель: 9+16 = 25<br>
+Числитель: 3−4i+6i−8i² = 3+2i+8 = 11+2i<br>
+Результат: <strong>(11+2i)/25 = 11/25 + 2/25·i</strong>
+</div>
+
+<h4>Умножение в тригонометрической форме</h4>
+<div class="formula">
+<div class="block-label">Формула</div>
+z₁·z₂ = r₁r₂ · (cos(φ₁+φ₂) + i·sin(φ₁+φ₂))<br><br>
+Модули перемножаются, аргументы складываются.
+</div>
+<div class="ex">
+<div class="block-label">Пример</div>
+z₁ = 2(cos 30° + i sin 30°), z₂ = 3(cos 60° + i sin 60°)<br>
+z₁·z₂ = 6(cos 90° + i sin 90°) = 6(0 + i) = 6i
+</div>
+
+<h4>Деление в тригонометрической форме</h4>
+<div class="formula">
+<div class="block-label">Формула</div>
+z₁/z₂ = (r₁/r₂) · (cos(φ₁−φ₂) + i·sin(φ₁−φ₂))<br><br>
+Модули делятся, аргументы вычитаются.
+</div>
+
+<div class="warn">
+<div class="block-label">Частые ошибки</div>
+• Забыть, что i² = −1 (не +1!)<br>
+• При делении: умножать на сопряжённое (c−di), а не на (c+di)<br>
+• При переводе в тригонометрическую форму — смотреть на четверть (тангенс не однозначен!)
+</div>
+`
+    },
+    {
+      n: 13,
+      title: "Формула Муавра (с выводом)",
+      tags: ["thm","proof","ex","formula"],
+      body: `
+<p>Одна из главных формул комплексного анализа. Позволяет быстро возводить комплексные числа в степень и извлекать корни.</p>
+
+<div class="thm">
+<div class="block-label">Теорема (Муавра)</div>
+Для любого вещественного φ и целого n:<br><br>
+<span class="big-formula">(cos φ + i sin φ)<sup>n</sup> = cos(nφ) + i sin(nφ)</span>
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство — метод 1: индукция</div>
+<strong>База</strong> n=1: (cos φ + i sin φ)¹ = cos φ + i sin φ = cos(1·φ) + i sin(1·φ) ✓<br><br>
+<strong>Шаг</strong>: предположим верно для n. Докажем для n+1:<br>
+(cos φ + i sin φ)^(n+1) = (cos φ + i sin φ)^n · (cos φ + i sin φ)<br>
+= (cos nφ + i sin nφ)(cos φ + i sin φ)   ← по предположению<br><br>
+Раскрываем скобки:<br>
+= cos nφ · cos φ − sin nφ · sin φ + i(sin nφ · cos φ + cos nφ · sin φ)<br><br>
+Применяем формулы сложения тригонометрических функций:<br>
+= cos(nφ + φ) + i sin(nφ + φ) = cos((n+1)φ) + i sin((n+1)φ) ✓ ∎
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство — метод 2: через показательную форму (элегантнее)</div>
+Из формулы Эйлера: cos φ + i sin φ = e^(iφ)<br><br>
+Тогда: (cos φ + i sin φ)^n = (e^(iφ))^n = e^(inφ) = cos(nφ) + i sin(nφ) ✓ ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Пример 1 — возведение в степень</div>
+Вычислить (1+i)^8.<br><br>
+Перевести в тригонометрическую форму:<br>
+r = √2, φ = π/4<br>
+1+i = √2 · (cos(π/4) + i sin(π/4))<br><br>
+(1+i)^8 = (√2)^8 · (cos(8·π/4) + i sin(8·π/4))<br>
+= 16 · (cos(2π) + i sin(2π)) = 16 · (1 + 0) = <strong>16</strong>
+</div>
+
+<div class="ex">
+<div class="block-label">Пример 2 — извлечение корня</div>
+Найти все значения ∛1 (кубические корни из 1).<br><br>
+1 = cos(0+2πk) + i sin(0+2πk) для k = 0, 1, 2<br><br>
+z_k = cos(2πk/3) + i sin(2πk/3):<br>
+k=0: z₀ = cos(0) + i sin(0) = <strong>1</strong><br>
+k=1: z₁ = cos(2π/3) + i sin(2π/3) = −1/2 + i√3/2<br>
+k=2: z₂ = cos(4π/3) + i sin(4π/3) = −1/2 − i√3/2<br><br>
+Три корня расположены равномерно на единичной окружности, под углом 120° друг к другу.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример 3 — тригонометрические тождества через формулу Муавра</div>
+Выразить cos(3φ) через cos φ и sin φ:<br><br>
+cos(3φ) + i sin(3φ) = (cos φ + i sin φ)³<br>
+= cos³φ + 3cos²φ·(i sin φ) + 3cosφ·(i sin φ)² + (i sin φ)³<br>
+= cos³φ − 3cosφ·sin²φ + i(3cos²φ·sinφ − sin³φ)<br><br>
+Вещественная часть: <strong>cos(3φ) = cos³φ − 3cosφ sin²φ = 4cos³φ − 3cosφ</strong>
+</div>
+`
+    },
+    {
+      n: 14,
+      title: "Формула Эйлера (с выводом)",
+      tags: ["thm","proof","ex","formula"],
+      body: `
+<p>Одна из красивейших формул в математике. Связывает экспоненту, тригонометрию и мнимую единицу.</p>
+
+<div class="thm">
+<div class="block-label">Теорема (Эйлер)</div>
+Для любого вещественного φ:<br><br>
+<span class="big-formula">e<sup>iφ</sup> = cos φ + i · sin φ</span><br><br>
+Частный случай (φ = π) — <strong>формула Эйлера</strong> (самая красивая в математике):<br>
+e<sup>iπ</sup> + 1 = 0
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство — через ряды Тейлора</div>
+Вспомним разложения в ряд Тейлора около 0:<br><br>
+<code>eˣ = 1 + x + x²/2! + x³/3! + x⁴/4! + ...</code><br>
+<code>cos x = 1 − x²/2! + x⁴/4! − x⁶/6! + ...</code><br>
+<code>sin x = x − x³/3! + x⁵/5! − x⁷/7! + ...</code><br><br>
+Подставим x = iφ в ряд экспоненты:<br><br>
+e^(iφ) = 1 + iφ + (iφ)²/2! + (iφ)³/3! + (iφ)⁴/4! + ...<br><br>
+Вычислим степени i: i¹=i, i²=−1, i³=−i, i⁴=1, i⁵=i, ... (цикл длины 4)<br><br>
+e^(iφ) = 1 + iφ − φ²/2! − iφ³/3! + φ⁴/4! + iφ⁵/5! − ...<br><br>
+Разделим на вещественную и мнимую части:<br><br>
+<strong>Вещественная часть</strong> = 1 − φ²/2! + φ⁴/4! − ... = cos φ<br>
+<strong>Мнимая часть</strong> = φ − φ³/3! + φ⁵/5! − ... = sin φ<br><br>
+Итого: e^(iφ) = cos φ + i sin φ ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Применение — умножение в показательной форме</div>
+z₁ = r₁e^(iφ₁), z₂ = r₂e^(iφ₂)<br><br>
+z₁·z₂ = r₁r₂·e^(i(φ₁+φ₂))  ← просто складываем показатели!<br><br>
+Это объясняет правило умножения в тригонометрической форме.
+</div>
+
+<div class="ex">
+<div class="block-label">Применение — выражение cos и sin через e</div>
+Из e^(iφ) = cosφ + i sinφ и e^(−iφ) = cosφ − i sinφ:<br><br>
+<strong>cos φ = (e^(iφ) + e^(−iφ)) / 2</strong><br>
+<strong>sin φ = (e^(iφ) − e^(−iφ)) / (2i)</strong><br><br>
+Это используется для интегрирования тригонометрических функций.
+</div>
+
+<div class="ex">
+<div class="block-label">Самая красивая формула математики</div>
+φ = π: e^(iπ) = cos π + i sin π = −1 + 0 = −1<br><br>
+<span class="big-formula">e<sup>iπ</sup> + 1 = 0</span><br><br>
+В одной формуле: e, π, i, 1, 0 — пять важнейших констант математики.
+</div>
+`
+    }
+  ],
+
+  b15: [
+    {
+      n: 15,
+      title: "Одночлен, многочлен. Равенство многочленов. Действия с многочленами",
+      tags: ["def","ex"],
+      body: `
+<div class="def">
+<div class="block-label">Определение — одночлен</div>
+Одночлен (моном) — выражение вида <span class="math">aˣⁿ</span>, где a — коэффициент, n ∈ ℕ∪{0} — степень.<br>
+Примеры: <code>3x²</code>, <code>−7x</code>, <code>5</code> (= 5x⁰)
+</div>
+
+<div class="def">
+<div class="block-label">Определение — многочлен</div>
+Многочлен степени n — сумма одночленов:<br><br>
+<span class="big-formula">f(x) = aₙxⁿ + aₙ₋₁xⁿ⁻¹ + ... + a₁x + a₀</span><br><br>
+где aₙ ≠ 0 (старший коэффициент), a₀ — свободный член.<br>
+Степень многочлена: deg(f) = n.
+</div>
+
+<h4>Равенство многочленов</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+Два многочлена f и g равны (f = g), если они имеют одинаковые коэффициенты при всех степенях x.<br><br>
+<em>Важно:</em> равенство f(x) = g(x) как функций (одинаковые значения во всех точках) ⟺ равенство как многочленов (над бесконечным полем).
+</div>
+
+<h4>Действия с многочленами</h4>
+<div class="formula">
+<div class="block-label">Сложение</div>
+Складываем коэффициенты при одинаковых степенях:<br>
+(3x²+2x+1) + (x²−5x+3) = 4x²−3x+4
+</div>
+
+<div class="formula">
+<div class="block-label">Умножение</div>
+Каждый член одного многочлена умножаем на каждый член другого:<br>
+(x+2)(x−3) = x²−3x+2x−6 = x²−x−6<br><br>
+deg(f·g) = deg(f) + deg(g)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример умножения</div>
+(2x²+x−1)(x+3)<br>
+= 2x²·x + 2x²·3 + x·x + x·3 + (−1)·x + (−1)·3<br>
+= 2x³ + 6x² + x² + 3x − x − 3<br>
+= <strong>2x³ + 7x² + 2x − 3</strong>
+</div>
+
+<div class="warn">
+<div class="block-label">Деление с остатком</div>
+f(x) = q(x)·g(x) + r(x), где deg(r) &lt; deg(g)<br>
+Аналогично делению целых чисел — всегда можно поделить, получив частное q и остаток r.
+</div>
+`
+    },
+    {
+      n: 16,
+      title: "Теорема о кольце многочленов. Введение через последовательности",
+      tags: ["thm","def"],
+      body: `
+<h4>Формальное определение многочлена</h4>
+<div class="def">
+<div class="block-label">Определение через последовательности</div>
+Многочлен над полем F — это <em>конечная последовательность</em> элементов поля:<br><br>
+f = (a₀, a₁, a₂, ..., aₙ, 0, 0, 0, ...)<br><br>
+Операции определяются на последовательностях:<br>
+• Сложение: (f+g)ₖ = aₖ + bₖ (покоординатно)<br>
+• Умножение: (f·g)ₖ = Σᵢ₊ⱼ₌ₖ aᵢbⱼ (свёртка)
+</div>
+
+<p>Это формальное определение: многочлен — это объект сам по себе, а не "функция от x".</p>
+
+<div class="thm">
+<div class="block-label">Теорема о кольце многочленов</div>
+Множество всех многочленов над полем F с операциями сложения и умножения образует <strong>коммутативное кольцо с единицей</strong> F[x].<br><br>
+Свойства кольца F[x]:<br>
+✓ Замкнутость по + и ×<br>
+✓ Ассоциативность<br>
+✓ Коммутативность<br>
+✓ Нейтральный по сложению: нулевой многочлен<br>
+✓ Нейтральный по умножению: многочлен 1 (константа)<br>
+✓ Дистрибутивность
+</div>
+
+<div class="def">
+<div class="block-label">Важное свойство</div>
+F[x] — <strong>евклидово кольцо</strong>: в нём есть деление с остатком (аналог ℤ).<br><br>
+Это значит: для любых f, g (g ≠ 0) существуют единственные q, r такие, что:<br>
+f = q·g + r, где deg(r) &lt; deg(g) или r = 0
+</div>
+
+<div class="ex">
+<div class="block-label">Пример: запись через последовательность</div>
+f(x) = 3x² + 2x + 1 ↔ (1, 2, 3, 0, 0, ...)<br>
+g(x) = x + 4 ↔ (4, 1, 0, 0, ...)<br><br>
+f + g = (1+4, 2+1, 3+0, ...) = (5, 3, 3, 0, ...) = 3x² + 3x + 5
+</div>
+`
+    },
+    {
+      n: 17,
+      title: "Степень многочлена. Теорема о степени произведения. Значение. Корень",
+      tags: ["def","thm","ex"],
+      body: `
+<div class="def">
+<div class="block-label">Определение — степень</div>
+Степень ненулевого многочлена f = aₙxⁿ + ... — это n (наибольшая степень x с ненулевым коэффициентом).<br>
+Степень нулевого многочлена: deg(0) = −∞ (по соглашению).<br><br>
+Примеры: deg(3x²+1) = 2, deg(7) = 0, deg(0) = −∞
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема о степени произведения</div>
+Для любых ненулевых многочленов f, g над полем:<br><br>
+<span class="big-formula">deg(f · g) = deg(f) + deg(g)</span><br><br>
+<strong>Доказательство:</strong> Пусть deg(f)=m, deg(g)=n. Старший член f·g = aₘbₙ·x^(m+n). Так как aₘ≠0, bₙ≠0, а в поле нет делителей нуля, то aₘbₙ ≠ 0. Значит deg(f·g)=m+n. ∎
+</div>
+
+<div class="thm">
+<div class="block-label">Следствие</div>
+В кольце многочленов над полем <strong>нет делителей нуля</strong>:<br>
+f·g = 0 ⟹ f = 0 или g = 0<br><br>
+(Это потому что deg(0) = −∞, и deg(f)+deg(g) = −∞ только если одна из степеней −∞.)
+</div>
+
+<h4>Значение и корень</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+<strong>Значение</strong> многочлена f в точке a: f(a) — подставить a вместо x.<br><br>
+<strong>Корень</strong> многочлена f — это a такое, что f(a) = 0.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример</div>
+f(x) = x² − 5x + 6<br>
+f(2) = 4 − 10 + 6 = 0 → <strong>x=2 является корнем</strong><br>
+f(3) = 9 − 15 + 6 = 0 → <strong>x=3 является корнем</strong><br>
+f(1) = 1 − 5 + 6 = 2 ≠ 0 → x=1 не является корнем
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — использование теоремы о степени произведения</div>
+f(x) = (x−1)(x²+1). deg(x−1)=1, deg(x²+1)=2.<br>
+deg(f) = 1+2 = 3.<br><br>
+Важно: над ℝ многочлен x²+1 не имеет корней, значит f(x) нельзя разложить "лучше" над ℝ.
+</div>
+`
+    },
+    {
+      n: 18,
+      title: "Деление на линейный двучлен. Схема Горнера. Теорема Безу",
+      tags: ["thm","proof","ex"],
+      body: `
+<div class="thm">
+<div class="block-label">Теорема о делении на линейный двучлен</div>
+Для любого многочлена f(x) и числа a ∈ F:<br><br>
+<span class="big-formula">f(x) = (x − a) · q(x) + f(a)</span><br><br>
+где q(x) — некоторый многочлен, deg(q) = deg(f)−1, а f(a) — остаток.
+</div>
+
+<h4>Схема Горнера — быстрый алгоритм деления</h4>
+<p>Делим f(x) = aₙxⁿ + ... + a₀ на (x−a). Коэффициенты частного b₀,...,bₙ₋₁:</p>
+<div class="formula">
+<div class="block-label">Схема</div>
+bₙ₋₁ = aₙ<br>
+bₙ₋₂ = aₙ₋₁ + a·bₙ₋₁<br>
+bₙ₋₃ = aₙ₋₂ + a·bₙ₋₂<br>
+...<br>
+b₀ = a₁ + a·b₁<br>
+r = a₀ + a·b₀ = f(a) — остаток
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — разделить f(x) = 2x³ − 3x² + x − 5 на (x−2)</div>
+a = 2. Коэффициенты f: 2, −3, 1, −5<br><br>
+<table style="border-collapse:collapse;font-family:monospace;font-size:14px;margin:8px 0">
+<tr><td style="padding:4px 12px;border:1px solid #ddd"></td><td style="padding:4px 12px;border:1px solid #ddd;color:#1a6fc4;font-weight:600">2</td><td style="padding:4px 12px;border:1px solid #ddd;color:#1a6fc4;font-weight:600">−3</td><td style="padding:4px 12px;border:1px solid #ddd;color:#1a6fc4;font-weight:600">1</td><td style="padding:4px 12px;border:1px solid #ddd;color:#1a6fc4;font-weight:600">−5</td></tr>
+<tr><td style="padding:4px 12px;border:1px solid #ddd">a=2</td><td style="padding:4px 12px;border:1px solid #ddd"></td><td style="padding:4px 12px;border:1px solid #ddd;color:#2a7a3b">+4</td><td style="padding:4px 12px;border:1px solid #ddd;color:#2a7a3b">+2</td><td style="padding:4px 12px;border:1px solid #ddd;color:#2a7a3b">+6</td></tr>
+<tr><td style="padding:4px 12px;border:1px solid #ddd;background:#f5f5f5">Итог</td><td style="padding:4px 12px;border:1px solid #ddd;background:#f5f5f5;font-weight:600">2</td><td style="padding:4px 12px;border:1px solid #ddd;background:#f5f5f5;font-weight:600">1</td><td style="padding:4px 12px;border:1px solid #ddd;background:#f5f5f5;font-weight:600">3</td><td style="padding:4px 12px;border:1px solid #ddd;background:#fdf3dc;font-weight:600;color:#8a5c00">r=1</td></tr>
+</table>
+Результат: f(x) = (x−2)(2x²+x+3) + 1<br>
+f(2) = 1 ✓ (остаток равен значению в точке a)
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема Безу</div>
+Остаток от деления f(x) на (x−a) равен f(a).<br><br>
+Следствие: <strong>(x−a) делит f(x) тогда и только тогда, когда a — корень f</strong>.<br><br>
+f(a) = 0 ⟺ f(x) = (x−a)·q(x)
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство теоремы Безу</div>
+По теореме о делении: f(x) = (x−a)·q(x) + r, где r — константа.<br>
+Подставим x = a: f(a) = (a−a)·q(a) + r = 0·q(a) + r = r.<br>
+Значит r = f(a). ∎
+</div>
+`
+    },
+    {
+      n: 19,
+      title: "Теорема о числе корней. Теорема о тождестве многочленов",
+      tags: ["thm","proof","ex"],
+      body: `
+<div class="thm">
+<div class="block-label">Теорема о числе корней</div>
+Многочлен степени n над полем имеет <strong>не более n корней</strong> (с учётом кратности).
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство (индукция по n)</div>
+<strong>База</strong> n=0: f = const ≠ 0 — нет корней. ✓<br><br>
+<strong>Шаг</strong>: Пусть верно для степени &lt;n. Возьмём f степени n.<br>
+Если у f нет корней — утверждение верно (0 ≤ n).<br>
+Если есть корень a₁, то по теореме Безу: f(x) = (x−a₁)·q(x), deg(q)=n−1.<br>
+По предположению индукции, q имеет ≤ n−1 корней.<br>
+Любой корень f либо равен a₁, либо является корнем q.<br>
+Итого корней f ≤ 1 + (n−1) = n. ∎
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема о тождестве многочленов</div>
+Если два многочлена f и g степени ≤ n совпадают в более чем n точках, то f = g (тождественно).<br><br>
+Иначе говоря: многочлен степени n однозначно определяется своими значениями в n+1 точке.
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство</div>
+Рассмотрим h = f − g. Тогда deg(h) ≤ n, но h имеет > n корней.<br>
+По теореме о числе корней: h = 0 (нулевой многочлен).<br>
+Значит f = g. ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Практическое применение</div>
+Если нам известно, что два многочлена степени ≤ 2 совпадают в точках x=0,1,2 (три точки), то они равны тождественно.<br><br>
+Это основа метода <em>неопределённых коэффициентов</em>: если f(x) = g(x) при всех x — приравниваем коэффициенты.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — кратный корень</div>
+f(x) = (x−1)²(x+2) = x³ − 3x + 2<br>
+Корни: x=1 (кратность 2) и x=−2 (кратность 1). Итого: 1+1+2 = ...нет, 2+1=3 корня = степень. ✓
+</div>
+`
+    },
+    {
+      n: 20,
+      title: "Алгебраически замкнутое поле. Теорема о разложении на множители",
+      tags: ["def","thm","ex"],
+      body: `
+<div class="def">
+<div class="block-label">Определение</div>
+Поле F называется <strong>алгебраически замкнутым</strong>, если любой многочлен степени ≥1 над F имеет хотя бы один корень в F.<br><br>
+<em>Эквивалентно:</em> все неприводимые многочлены над F имеют степень 1.
+</div>
+
+<div class="ex">
+<div class="block-label">Примеры</div>
+✓ <strong>ℂ</strong> — алгебраически замкнуто (Основная теорема алгебры)<br>
+✗ <strong>ℝ</strong> — НЕ замкнуто: x²+1 не имеет вещественных корней<br>
+✗ <strong>ℚ</strong> — НЕ замкнуто: x²−2 не имеет рациональных корней (√2 ∉ ℚ)
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема о разложении на множители</div>
+Над алгебраически замкнутым полем F любой многочлен степени n ≥ 1 раскладывается в произведение линейных множителей:<br><br>
+<span class="big-formula">f(x) = aₙ(x−z₁)(x−z₂)···(x−zₙ)</span><br><br>
+где z₁,...,zₙ ∈ F — корни (с учётом кратности), aₙ — старший коэффициент.
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство (индукция)</div>
+Так как F алгебраически замкнуто, у f есть корень z₁.<br>
+По теореме Безу: f(x) = (x−z₁)·q(x), deg(q) = n−1.<br>
+К q применяем то же рассуждение, и так далее, пока не получим все n множителей. ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Пример над ℂ</div>
+f(x) = x⁴ − 1<br>
+Корни: x⁴ = 1 → x = 1, −1, i, −i (четыре корня в ℂ)<br>
+Разложение: x⁴−1 = (x−1)(x+1)(x−i)(x+i)<br><br>
+Над ℝ лучшее разложение: x⁴−1 = (x−1)(x+1)(x²+1)<br>
+(x²+1 неприводим над ℝ)
+</div>
+`
+    },
+    {
+      n: 21,
+      title: "Делители, ассоциированные многочлены, неразложимые элементы кольца",
+      tags: ["def","ex"],
+      body: `
+<h4>Делимость в кольце многочленов</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+<strong>f делит g</strong> (f | g), если существует многочлен h такой, что g = f·h.<br><br>
+Читается: "f является делителем g", или "g кратно f".
+</div>
+
+<div class="def">
+<div class="block-label">Ассоциированные многочлены</div>
+Многочлены f и g <strong>ассоциированы</strong> (f ~ g), если f | g и g | f.<br><br>
+Это означает: g = c·f для некоторой ненулевой константы c ∈ F.<br><br>
+Примеры: 2x²+4 и x²+2 ассоциированы (2x²+4 = 2·(x²+2)).
+</div>
+
+<div class="def">
+<div class="block-label">Нормированный многочлен</div>
+Многочлен называется <strong>нормированным</strong>, если старший коэффициент = 1.<br>
+В каждом классе ассоциированных многочленов есть ровно один нормированный.<br><br>
+Примеры: x²+2 нормированный, 2x²+4 — нет.
+</div>
+
+<div class="def">
+<div class="block-label">Неразложимый (неприводимый) многочлен</div>
+Многочлен p(x) степени ≥ 1 называется <strong>неприводимым</strong>, если:<br>
+он не является константой, и<br>
+p = f·g ⟹ f — константа или g — константа<br><br>
+Аналог простого числа в ℤ.
+</div>
+
+<div class="ex">
+<div class="block-label">Примеры неприводимых над ℝ</div>
+• Все линейные: x−a, ax+b<br>
+• Квадратные с отриц. дискриминантом: x²+1, x²+x+1, ...<br><br>
+<strong>Над ℂ неприводимы только линейные</strong> (т.к. ℂ алгебраически замкнуто)
+</div>
+
+<div class="ex">
+<div class="block-label">Примеры делимости</div>
+• (x−1) | (x²−1)? Да: x²−1 = (x−1)(x+1)<br>
+• (x−2) | (x²−1)? f(2) = 4−1 = 3 ≠ 0, значит нет.<br>
+• x² | (x⁴+x²)? Да: x⁴+x² = x²(x²+1)
+</div>
+`
+    },
+    {
+      n: 22,
+      title: "Факториальное кольцо. Теорема о факториальных кольцах",
+      tags: ["def","thm"],
+      body: `
+<div class="def">
+<div class="block-label">Определение</div>
+Кольцо R называется <strong>факториальным</strong> (UFD, unique factorization domain), если каждый ненулевой необратимый элемент:<br><br>
+1. Раскладывается в произведение неразложимых элементов<br>
+2. Это разложение <strong>единственно с точностью до порядка и ассоциированности</strong>
+</div>
+
+<p>Это обобщение Основной теоремы арифметики (о единственности разложения числа на простые) на произвольные кольца.</p>
+
+<div class="thm">
+<div class="block-label">Теорема</div>
+Кольцо многочленов F[x] над полем F является факториальным.<br><br>
+Иначе говоря: любой многочлен f(x) степени ≥ 1 можно единственным образом (с точностью до порядка и константных множителей) разложить в произведение неприводимых многочленов.
+</div>
+
+<div class="ex">
+<div class="block-label">Аналогия с целыми числами</div>
+В ℤ: 12 = 2²·3 — единственное разложение на простые.<br><br>
+В ℝ[x]: x⁴−1 = (x−1)(x+1)(x²+1) — единственное разложение на неприводимые над ℝ.<br>
+В ℂ[x]: x⁴−1 = (x−1)(x+1)(x−i)(x+i) — единственное над ℂ.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример разложения</div>
+f(x) = x³ − 3x + 2<br>
+Ищем корни: f(1) = 1−3+2 = 0 → (x−1) — делитель<br>
+f(x) = (x−1)(x²+x−2) = (x−1)(x−1)(x+2) = (x−1)²(x+2)<br><br>
+Это единственное разложение на неприводимые над ℝ.
+</div>
+`
+    },
+    {
+      n: 23,
+      title: "НОД двух многочленов. Теорема о НОД",
+      tags: ["def","thm","ex"],
+      body: `
+<div class="def">
+<div class="block-label">Определение</div>
+<strong>НОД(f, g)</strong> — нормированный многочлен d наибольшей степени такой, что d|f и d|g.<br><br>
+Он единственен.<br>
+Если НОД(f,g) = 1 (константа) — многочлены называются <strong>взаимно простыми</strong>.
+</div>
+
+<div class="thm">
+<div class="block-label">Теорема о НОД (аналог теоремы Безу для чисел)</div>
+Для любых f, g ∈ F[x] существуют многочлены u, v ∈ F[x] такие, что:<br><br>
+<span class="big-formula">d = НОД(f, g) = u·f + v·g</span><br><br>
+НОД выражается как линейная комбинация f и g.
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство (через алгоритм Евклида)</div>
+Рассмотрим множество I = {u·f + v·g : u,v ∈ F[x]}.<br>
+Это идеал. В нём есть элемент минимальной степени d.<br>
+Покажем: d | f и d | g (из минимальности), и d ∈ I (по определению). ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Пример</div>
+f = x²−1 = (x−1)(x+1), g = x²−x = x(x−1)<br>
+Общий делитель: (x−1)<br>
+НОД(f, g) = x−1<br><br>
+Проверка: f = 1·(x−1) + (−x) · x(x−1)... нет, проще через алгоритм Евклида (см. вопрос 24).
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — взаимно простые многочлены</div>
+f = x²+1, g = x−1<br>
+f(1) = 2 ≠ 0, значит общих корней нет → НОД = 1 ✓
+</div>
+`
+    },
+    {
+      n: 24,
+      title: "Алгоритм Евклида нахождения НОД (с доказательством)",
+      tags: ["thm","proof","ex"],
+      body: `
+<p>Алгоритм Евклида для многочленов — точный аналог алгоритма для целых чисел, только вместо деления чисел — деление многочленов с остатком.</p>
+
+<div class="thm">
+<div class="block-label">Алгоритм Евклида</div>
+Для нахождения НОД(f, g) (deg f ≥ deg g > 0) выполняем последовательные деления с остатком:<br><br>
+f = q₁·g + r₁, &nbsp; deg r₁ &lt; deg g<br>
+g = q₂·r₁ + r₂, &nbsp; deg r₂ &lt; deg r₁<br>
+r₁ = q₃·r₂ + r₃, &nbsp; deg r₃ &lt; deg r₂<br>
+...<br>
+rₖ₋₂ = qₖ·rₖ₋₁ + 0<br><br>
+Последний ненулевой остаток rₖ₋₁ ~ НОД(f, g)
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство корректности</div>
+Покажем: НОД(f, g) = НОД(g, r₁).<br><br>
+Пусть d = НОД(f,g). Тогда d|f и d|g → d|(f−q₁g) = r₁. Значит d | НОД(g, r₁).<br>
+Пусть d' = НОД(g, r₁). Тогда d'|g и d'|r₁ → d'|(q₁g+r₁) = f. Значит d' | НОД(f,g).<br>
+Итого d ~ d', то есть НОД(f,g) ~ НОД(g,r₁). ∎<br><br>
+Алгоритм завершается, так как степени остатков строго убывают.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — найти НОД(x³−1, x²−1)</div>
+<strong>Шаг 1:</strong> f = x³−1, g = x²−1<br>
+x³−1 = x·(x²−1) + (x−1)<br>
+(x³−1 − x(x²−1) = x³−1−x³+x = x−1 ✓)<br><br>
+<strong>Шаг 2:</strong> g = x²−1, r₁ = x−1<br>
+x²−1 = (x+1)·(x−1) + 0<br><br>
+<strong>Результат:</strong> последний ненулевой остаток = x−1<br>
+<strong>НОД(x³−1, x²−1) = x−1</strong> ✓<br><br>
+Проверка: x³−1 = (x−1)(x²+x+1), x²−1 = (x−1)(x+1). Общий делитель = x−1 ✓
+</div>
+`
+    },
+    {
+      n: 25,
+      title: "Теорема о каноническом разложении многочленов",
+      tags: ["thm","ex"],
+      body: `
+<div class="thm">
+<div class="block-label">Теорема о каноническом разложении</div>
+Каждый многочлен f(x) ∈ F[x] степени ≥ 1 представляется в виде:<br><br>
+<span class="big-formula">f(x) = c · p₁(x)^k₁ · p₂(x)^k₂ · ··· · pₘ(x)^kₘ</span><br><br>
+где c ∈ F — ненулевая константа, p₁,...,pₘ — попарно неассоциированные нормированные неприводимые многочлены, k₁,...,kₘ ≥ 1.<br><br>
+Это разложение <strong>единственно</strong> (с точностью до порядка множителей).
+</div>
+
+<p>Это полный аналог разложения целого числа на простые множители.</p>
+
+<div class="ex">
+<div class="block-label">Пример над ℝ</div>
+f(x) = 2x⁴ − 8<br>
+= 2(x⁴ − 4)<br>
+= 2(x² − 2)(x² + 2)<br>
+= 2(x − √2)(x + √2)(x² + 2)<br><br>
+Канонический вид: c=2, p₁=x−√2, p₂=x+√2, p₃=x²+2 (каждый в первой степени)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример над ℂ</div>
+f(x) = x⁴ + 1<br>
+Корни: x⁴ = −1 = e^(iπ) → xₖ = e^(iπ(2k+1)/4), k=0,1,2,3<br>
+x₀ = e^(iπ/4), x₁ = e^(i3π/4), x₂ = e^(i5π/4), x₃ = e^(i7π/4)<br><br>
+Над ℂ: f = (x−x₀)(x−x₁)(x−x₂)(x−x₃)<br>
+Над ℝ: f = (x²−√2·x+1)(x²+√2·x+1)
+</div>
+`
+    },
+    {
+      n: 26,
+      title: "Основная теорема алгебры",
+      tags: ["thm","ex"],
+      body: `
+<div class="thm">
+<div class="block-label">Основная теорема алгебры (Гаусс, 1799)</div>
+Любой многочлен f(x) ∈ ℂ[x] степени n ≥ 1 имеет хотя бы один корень в ℂ.<br><br>
+Следствие: любой многочлен степени n имеет ровно n корней в ℂ (с учётом кратностей).
+</div>
+
+<p>Это означает: ℂ алгебраически замкнуто. Любой многочлен над ℂ полностью раскладывается на линейные множители.</p>
+
+<div class="proof">
+<div class="block-label">Идея доказательства (не строгая)</div>
+Полное доказательство требует анализа. Основные подходы:<br>
+1. Топологический: если f не имеет корней, можно построить отображение с противоречивыми свойствами (топологический аргумент о степени отображения).<br>
+2. Алгебраический: через расширения полей.<br>
+3. Аналитический: через теорему Лиувилля (ограниченная целая функция — константа).<br><br>
+В курсе обычно принимается без доказательства.
+</div>
+
+<div class="ex">
+<div class="block-label">Примеры применения</div>
+• f(x) = x² + 1 — над ℝ нет корней, но над ℂ: x = ±i ✓<br>
+• f(x) = xⁿ − a — для любого a ∈ ℂ, n ≥ 1 всегда есть n корней в ℂ<br>
+• f(x) = x⁵ − 1 — пять корней: e^(2πik/5), k=0,1,2,3,4 (корни из единицы)
+</div>
+
+<div class="ex">
+<div class="block-label">Следствие — о вещественных корнях</div>
+Если f ∈ ℝ[x] (коэффициенты вещественные) и z — комплексный корень, то <strong>z̄ тоже корень</strong>.<br><br>
+Поэтому над ℝ неприводимые многочлены имеют степень 1 или 2 (квадратные с D&lt;0).
+</div>
+`
+    },
+    {
+      n: 27,
+      title: "Производная многочлена. Свойства. Формула Тейлора для многочленов",
+      tags: ["def","thm","ex","formula"],
+      body: `
+<h4>Производная — формальное определение (без предела!)</h4>
+<div class="def">
+<div class="block-label">Определение</div>
+Производная многочлена f(x) = aₙxⁿ + ... + a₁x + a₀ определяется формально:<br><br>
+<span class="big-formula">f'(x) = naₙxⁿ⁻¹ + (n−1)aₙ₋₁xⁿ⁻² + ... + a₁</span><br><br>
+Это чисто алгебраическое определение — никакие пределы не нужны!
+</div>
+
+<div class="thm">
+<div class="block-label">Свойства производной</div>
+1. <strong>Линейность:</strong> (f+g)' = f'+g', (cf)' = c·f'<br>
+2. <strong>Правило Лейбница:</strong> (f·g)' = f'·g + f·g'<br>
+3. <strong>Степень:</strong> deg(f') = deg(f)−1 (для deg(f) ≥ 1)<br>
+4. <strong>Кратный корень:</strong> a — корень f кратности k ⟺ a — корень f, f', ..., f^(k−1) и НЕ корень f^(k)
+</div>
+
+<div class="thm">
+<div class="block-label">Формула Тейлора для многочленов</div>
+Любой многочлен f(x) можно разложить по степеням (x−a):<br><br>
+<span class="big-formula">f(x) = f(a) + f'(a)(x−a) + f''(a)/2! · (x−a)² + ... + f⁽ⁿ⁾(a)/n! · (x−a)ⁿ</span><br><br>
+Это точная формула (не приближение!), так как f — многочлен степени n, и ряд обрывается.
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — формула Тейлора</div>
+f(x) = x³, разложить по степеням (x−1).<br>
+f(1)=1, f'(1)=3, f''(1)=6, f'''(1)=6<br><br>
+f(x) = 1 + 3(x−1) + 6/2·(x−1)² + 6/6·(x−1)³<br>
+= 1 + 3(x−1) + 3(x−1)² + (x−1)³<br><br>
+Проверка: раскроем обратно → (1+(x−1))³ = x³ ✓
+</div>
+
+<div class="ex">
+<div class="block-label">Пример — кратный корень через производную</div>
+f(x) = x³ − 3x + 2 = (x−1)²(x+2)<br>
+x=1 — корень кратности 2.<br><br>
+f'(x) = 3x²−3. f'(1) = 3−3 = 0 ✓ (1 — корень f')<br>
+f''(x) = 6x. f''(1) = 6 ≠ 0 ✓ (1 — не корень f'')
+</div>
+`
+    },
+    {
+      n: 28,
+      title: "Теорема о корнях производного многочлена (с примером)",
+      tags: ["thm","ex"],
+      body: `
+<div class="thm">
+<div class="block-label">Теорема</div>
+Если a — корень многочлена f(x) кратности k ≥ 2, то a является корнем производной f'(x) кратности k−1.<br><br>
+Иначе говоря:<br>
+f(x) = (x−a)^k · g(x) (g(a) ≠ 0)<br>
+⟹ f'(x) = (x−a)^(k−1) · [k·g(x) + (x−a)·g'(x)]<br>
+и [k·g(a) + 0] = k·g(a) ≠ 0
+</div>
+
+<div class="proof">
+<div class="block-label">Доказательство</div>
+f(x) = (x−a)^k · g(x), где g(a) ≠ 0.<br><br>
+Дифференцируем по правилу произведения:<br>
+f'(x) = k(x−a)^(k−1)·g(x) + (x−a)^k·g'(x)<br>
+= (x−a)^(k−1) · [k·g(x) + (x−a)·g'(x)]<br><br>
+Пусть h(x) = k·g(x) + (x−a)·g'(x). Тогда h(a) = k·g(a) ≠ 0 (k≥1, g(a)≠0).<br>
+Значит a — корень f'(x) точно кратности k−1. ∎
+</div>
+
+<div class="ex">
+<div class="block-label">Пример 1</div>
+f(x) = (x−2)³(x+1)<br>
+x=2 — корень кратности 3.<br><br>
+f'(x) = 3(x−2)²(x+1) + (x−2)³ = (x−2)²[3(x+1)+(x−2)] = (x−2)²(4x+1)<br><br>
+x=2 — корень f' кратности 2 ✓ (3−1=2)<br>
+x=−1 — корень f кратности 1, в f': f'(−1) = (−3)²(−4+1) = 9·(−3) = −27 ≠ 0 ✓ (кратность 1−1=0, не корень)
+</div>
+
+<div class="ex">
+<div class="block-label">Пример 2 — практическое применение</div>
+Как проверить, есть ли кратные корни у f(x)?<br><br>
+Метод: вычислить НОД(f, f').<br>
+Если НОД = 1 — кратных корней нет.<br>
+Если НОД = d(x) ≠ const — то корни d(x) являются кратными корнями f(x).<br><br>
+f(x) = x³−3x+2. f'(x) = 3x²−3.<br>
+НОД(x³−3x+2, 3x²−3) = x−1.<br>
+Значит x=1 — кратный корень f(x). Проверка: f(x)=(x−1)²(x+2) ✓
+</div>
+`
+    }
+  ]
+};
+
+function renderBlock(blockId) {
+  const qs = blocks[blockId];
+  const container = document.getElementById('qs-' + blockId);
+  qs.forEach(q => {
+    const tagMap = {def:'определение',thm:'теорема',ex:'пример',proof:'доказательство',formula:'формула'};
+    const tagsHtml = q.tags.map(t => `<span class="tag tag-${t}">${tagMap[t]||t}</span>`).join('');
+    container.innerHTML += `
+    <div class="q-card">
+      <div class="q-head" onclick="toggle('${blockId}-${q.n}')">
+        <div class="q-num">${q.n}</div>
+        <div class="q-title-text">${q.title}</div>
+        <div class="tags">${tagsHtml}</div>
+        <span class="chevron" id="chev-${blockId}-${q.n}">›</span>
+      </div>
+      <div class="q-body" id="body-${blockId}-${q.n}">${q.body}</div>
+    </div>`;
+  });
+}
+
+function toggle(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const open = body.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function showBlock(id) {
+  document.getElementById('b10').style.display = id === 'b10' ? 'block' : 'none';
+  document.getElementById('b15').style.display = id === 'b15' ? 'block' : 'none';
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && id === 'b10') || (i === 1 && id === 'b15'));
+  });
+}
+
+renderBlock('b10');
+renderBlock('b15');
+</script>
+</body>
+</html>
